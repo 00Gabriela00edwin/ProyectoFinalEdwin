@@ -1,10 +1,10 @@
 const Loader = ({ text = "Cargando..." }) => (
-  <main>
-    <div className="status" role="status" aria-live="polite">
+  <section className="section">
+    <div className="container status" role="status" aria-live="polite">
       <div className="spinner" />
       <p>{text}</p>
     </div>
-  </main>
+  </section>
 );
 
 export default Loader;

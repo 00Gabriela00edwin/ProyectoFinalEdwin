@@ -5,8 +5,8 @@ import { collection, addDoc, serverTimestamp, doc, updateDoc } from "firebase/fi
 import Loader from "./Loader";
 import Message from "./Message";
 import OrderSuccess from "./OrderSuccess";
-
-const WHATSAPP_PHONE = "5493765056586";
+import { whatsappLink } from "../utils/config";
+import { formatName, formatPrice } from "../utils/format";
 
 const CheckoutForm = () => {
   const { cart, totalPrice, clear } = useCartContext();
@@ -35,9 +35,9 @@ const CheckoutForm = () => {
       const docRef = await addDoc(collection(db, "orders"), order);
 
       // El link se arma antes de vaciar el carrito
-      const productos = cart.map((item) => `${item.name} x${item.quantity}`).join(", ");
-      const mensaje = `Hola A&G bombillas quiero finalizar el pago de mi pedido.\n\n🆔 ID: ${docRef.id}\n👤 Cliente: ${buyer.name}\n🧉 Productos: ${productos}\n💰 Total: $${total}`;
-      setWhatsappUrl(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(mensaje)}`);
+      const productos = cart.map((item) => `${formatName(item.name)} x${item.quantity}`).join(", ");
+      const mensaje = `Hola A&G bombillas quiero finalizar el pago de mi pedido.\n\n🆔 ID: ${docRef.id}\n👤 Cliente: ${buyer.name}\n🧉 Productos: ${productos}\n💰 Total: ${formatPrice(total)}`;
+      setWhatsappUrl(whatsappLink(mensaje));
       setOrderId(docRef.id);
 
       await Promise.all(
@@ -59,49 +59,60 @@ const CheckoutForm = () => {
     return <OrderSuccess buyerName={buyer.name} orderId={orderId} whatsappUrl={whatsappUrl} />;
   }
 
-  if (loading) return <Loader text="Procesando compra..." />;
+  if (loading) return <Loader text="Registrando tu pedido..." />;
 
   if (cart.length === 0) {
-    return <Message title="Carrito vacío" text="Agregá productos antes de finalizar la compra." />;
+    return <Message title="Tu carrito está vacío" text="Agregá una pieza antes de finalizar la compra." />;
   }
 
   return (
-    <main>
-      <h2>FINALIZAR COMPRA</h2>
-      <form className="checkout-form" onSubmit={handleSubmit}>
-        <input
-          type="text"
-          name="name"
-          placeholder="Nombre Completo"
-          autoComplete="name"
-          value={buyer.name}
-          onChange={handleChange}
-          required
-        />
-        <input
-          type="tel"
-          name="phone"
-          placeholder="Teléfono"
-          autoComplete="tel"
-          value={buyer.phone}
-          onChange={handleChange}
-          required
-        />
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          autoComplete="email"
-          value={buyer.email}
-          onChange={handleChange}
-          required
-        />
+    <section className="section">
+      <div className="container">
+        <ol className="stepper" aria-label="Pasos de la compra">
+          <li className="is-done">Carrito</li>
+          <li className="is-current" aria-current="step">Tus datos</li>
+          <li>WhatsApp</li>
+        </ol>
 
-        <h3>Total a pagar: ${totalPrice()}</h3>
+        <h1 className="page-title">Finalizar compra</h1>
 
-        <button type="submit" className="btn btn-gold">Confirmar Compra</button>
-      </form>
-    </main>
+        <div className="cart-layout">
+          <form className="form" onSubmit={handleSubmit}>
+            <label>
+              <span>Nombre completo</span>
+              <input type="text" name="name" autoComplete="name" value={buyer.name} onChange={handleChange} required />
+            </label>
+            <label>
+              <span>Teléfono</span>
+              <input type="tel" name="phone" autoComplete="tel" value={buyer.phone} onChange={handleChange} required />
+            </label>
+            <label>
+              <span>Email</span>
+              <input type="email" name="email" autoComplete="email" value={buyer.email} onChange={handleChange} required />
+            </label>
+
+            <button type="submit" className="btn btn-gold btn-lg btn-block">Confirmar pedido</button>
+            <p className="form__note">Al confirmar se registra tu pedido y te llevamos a WhatsApp para coordinar el pago y la entrega.</p>
+          </form>
+
+          <aside className="summary">
+            <h2>Tu pedido</h2>
+            <ul className="summary__list">
+              {cart.map((item) => (
+                <li key={item.id}>
+                  <span>{formatName(item.name)} <small>× {item.quantity}</small></span>
+                  <span>{formatPrice(item.price * item.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="summary__total">
+              <span>Total</span>
+              <strong>{formatPrice(totalPrice())}</strong>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
   );
 };
 

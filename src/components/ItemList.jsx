@@ -2,8 +2,8 @@ import ItemCard from "./ItemCard";
 
 const ItemList = ({ items }) => (
   <div className="grid">
-    {items.map((it) => (
-      <ItemCard key={it.id} item={it} />
+    {items.map((it, i) => (
+      <ItemCard key={it.id} item={it} index={i} />
     ))}
   </div>
 );

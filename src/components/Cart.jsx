@@ -1,35 +1,51 @@
+import { Link } from "react-router-dom";
 import { useCartContext } from "../context/CartContext";
 import CartItem from "./CartItem";
 import Message from "./Message";
-import { Link } from "react-router-dom";
+import { formatPrice } from "../utils/format";
 
 const Cart = () => {
-  const { cart, totalPrice, clear } = useCartContext();
+  const { cart, totalPrice, totalQuantity, clear } = useCartContext();
 
   if (cart.length === 0) {
     return (
       <Message
-        title="🛒 Carrito vacío"
-        text="Parece que no has agregado nada aún."
+        title="Tu carrito está vacío"
+        text="Todavía no elegiste ninguna pieza. Cada una es única: descubrí cuál te espera."
+        linkText="Ver la colección"
       />
     );
   }
 
   return (
-    <main>
-      <h2>Tu Carrito de Compras</h2>
-      <div className="cart-items">
-        {cart.map((item) => (
-          <CartItem key={item.id} item={item} />
-        ))}
-      </div>
+    <section className="section">
+      <div className="container">
+        <h1 className="page-title">Tu carrito</h1>
 
-      <div className="cart-summary">
-        <h3>Total de la compra: ${totalPrice().toFixed(2)}</h3>
-        <button onClick={clear} className="btn btn-bronze">Vaciar carrito</button>
-        <Link className="btn btn-gold" to="/checkout">Finalizar Compra</Link>
+        <div className="cart-layout">
+          <ul className="cart-list">
+            {cart.map((item) => (
+              <CartItem key={item.id} item={item} />
+            ))}
+          </ul>
+
+          <aside className="summary">
+            <h2>Resumen</h2>
+            <dl>
+              <div><dt>Piezas</dt><dd>{totalQuantity()}</dd></div>
+              <div><dt>Subtotal</dt><dd>{formatPrice(totalPrice())}</dd></div>
+            </dl>
+            <div className="summary__total">
+              <span>Total</span>
+              <strong>{formatPrice(totalPrice())}</strong>
+            </div>
+            <p className="summary__note">El pago y la entrega se coordinan por WhatsApp al finalizar.</p>
+            <Link className="btn btn-gold btn-lg btn-block" to="/checkout">Finalizar compra</Link>
+            <button onClick={clear} className="link-btn link-btn--center">Vaciar carrito</button>
+          </aside>
+        </div>
       </div>
-    </main>
+    </section>
   );
 };
 

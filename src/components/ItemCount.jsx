@@ -1,22 +1,9 @@
-import { useState } from "react";
-
-const ItemCount = ({ stock, initial, onAdd }) => {
-  const [count, setCount] = useState(initial);
-
-  return (
-    <div className="item-actions">
-      <div className="item-count">
-        <button onClick={() => setCount(count - 1)} disabled={count <= 1} aria-label="Restar uno">-</button>
-        <span>{count}</span>
-        <button onClick={() => setCount(count + 1)} disabled={count >= stock} aria-label="Sumar uno">+</button>
-      </div>
-      <br />
-      <button onClick={() => onAdd(count)} disabled={stock === 0}>
-        Agregar al carrito ({count})
-      </button>
-      {stock === 0 && <p className="error-text">Sin stock</p>}
-    </div>
-  );
-};
+const ItemCount = ({ value, max, onChange, label = "Cantidad" }) => (
+  <div className="qty" role="group" aria-label={label}>
+    <button type="button" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label="Restar uno">−</button>
+    <output aria-live="polite">{value}</output>
+    <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Sumar uno">+</button>
+  </div>
+);
 
 export default ItemCount;

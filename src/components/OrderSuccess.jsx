@@ -1,29 +1,29 @@
 import { Link } from "react-router-dom";
+import gracias from "../assets/gracias.png";
 
 const OrderSuccess = ({ buyerName, orderId, whatsappUrl }) => (
-  <main>
-    <h2>🎉 ¡Compra finalizada con éxito!</h2>
-    <h3>AHORA TENÉS UNA BOMBILLA ORIGINAL</h3>
+  <section className="section success">
+    <div className="container container--narrow">
+      <img className="success__plate" src={gracias} alt="¡Gracias por su compra! ¡Que disfrutes tu mate!" />
 
-    <div className="order-box">
-      <p>Gracias por tu compra, <strong>{buyerName}</strong>.</p>
-      <p>Tu <strong>ID de Orden</strong> es:</p>
-      <p className="order-id">{orderId}</p>
+      <p className="eyebrow eyebrow--center">Pedido registrado</p>
+      <h1 className="page-title">¡Gracias, {buyerName.split(" ")[0]}!</h1>
+      <p className="section-lead">
+        Ya tenés tu bombilla original. Falta un último paso: envianos el pedido por WhatsApp para coordinar el pago y la entrega.
+      </p>
+
+      <div className="order-box">
+        <span>Número de orden</span>
+        <strong className="order-id">{orderId}</strong>
+      </div>
+
+      <a className="btn btn-whatsapp btn-lg" href={whatsappUrl} target="_blank" rel="noreferrer">
+        Finalizar pago en WhatsApp
+      </a>
+
+      <p><Link className="link-muted" to="/">Volver al inicio</Link></p>
     </div>
-
-    <p style={{ marginBottom: 20 }}>
-      Para completar tu compra, hacé clic en el botón de abajo<br />
-      y enviános el pedido por WhatsApp:
-    </p>
-
-    <a className="btn btn-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer">
-      📲 FINALIZAR PAGO EN WHATSAPP
-    </a>
-
-    <div style={{ marginTop: 30 }}>
-      <Link className="link-muted" to="/">Volver al inicio</Link>
-    </div>
-  </main>
+  </section>
 );
 
 export default OrderSuccess;

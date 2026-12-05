@@ -1,11 +1,34 @@
-import { createContext, useState, useContext } from 'react';
+import { createContext, useState, useContext, useEffect, useCallback } from "react";
 
 /* eslint-disable react-refresh/only-export-components */
 export const CartContext = createContext();
 export const useCartContext = () => useContext(CartContext);
 
+const STORAGE_KEY = "ayg-cart";
+
+const loadCart = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+};
+
 export const CartContextProvider = ({ children }) => {
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(loadCart);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Sin almacenamiento disponible: el carrito sigue funcionando en memoria
+    }
+  }, [cart]);
+
+  const openDrawer = useCallback(() => setDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   const addItem = (item, quantity) => {
     setCart((prev) => {
@@ -21,6 +44,16 @@ export const CartContextProvider = ({ children }) => {
     });
   };
 
+  const setQuantity = (id, quantity) => {
+    setCart((prev) =>
+      prev.map((prod) =>
+        prod.id === id
+          ? { ...prod, quantity: Math.max(1, Math.min(quantity, prod.stock ?? Infinity)) }
+          : prod
+      )
+    );
+  };
+
   const removeItem = (id) => setCart((prev) => prev.filter((prod) => prod.id !== id));
 
   const clear = () => setCart([]);
@@ -34,16 +67,16 @@ export const CartContextProvider = ({ children }) => {
   const contextValue = {
     cart,
     addItem,
+    setQuantity,
     removeItem,
     clear,
     isInCart,
     totalQuantity,
     totalPrice,
+    drawerOpen,
+    openDrawer,
+    closeDrawer,
   };
 
-  return (
-    <CartContext.Provider value={contextValue}>
-      {children}
-    </CartContext.Provider>
-  );
+  return <CartContext.Provider value={contextValue}>{children}</CartContext.Provider>;
 };
