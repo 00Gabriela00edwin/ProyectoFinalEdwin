@@ -1,5 +1,6 @@
 import { createContext, useState, useContext } from 'react';
 
+/* eslint-disable react-refresh/only-export-components */
 export const CartContext = createContext();
 export const useCartContext = () => useContext(CartContext);
 
@@ -7,37 +8,28 @@ export const CartContextProvider = ({ children }) => {
   const [cart, setCart] = useState([]);
 
   const addItem = (item, quantity) => {
-    const itemToAdd = { ...item, quantity };
-    const index = cart.findIndex(prod => prod.id === item.id);
+    setCart((prev) => {
+      const exists = prev.some((prod) => prod.id === item.id);
+      if (!exists) return [...prev, { ...item, quantity }];
 
-    if (index > -1) {
-      const newCart = [...cart];
-      newCart[index].quantity += quantity;
-      setCart(newCart);
-    } else {
-      setCart([...cart, itemToAdd]);
-    }
+      // Sin mutar el estado y sin superar el stock disponible
+      return prev.map((prod) =>
+        prod.id === item.id
+          ? { ...prod, quantity: Math.min(prod.quantity + quantity, item.stock ?? Infinity) }
+          : prod
+      );
+    });
   };
 
-  const removeItem = (id) => {
-    setCart(cart.filter(prod => prod.id !== id));
-  };
+  const removeItem = (id) => setCart((prev) => prev.filter((prod) => prod.id !== id));
 
-  const clear = () => {
-    setCart([]);
-  };
+  const clear = () => setCart([]);
 
-  const isInCart = (id) => {
-    return cart.some(prod => prod.id === id);
-  };
+  const isInCart = (id) => cart.some((prod) => prod.id === id);
 
-  const totalQuantity = () => {
-    return cart.reduce((acc, prod) => acc + prod.quantity, 0);
-  };
+  const totalQuantity = () => cart.reduce((acc, prod) => acc + prod.quantity, 0);
 
-  const totalPrice = () => {
-    return cart.reduce((acc, prod) => acc + (prod.price * prod.quantity), 0);
-  };
+  const totalPrice = () => cart.reduce((acc, prod) => acc + prod.price * prod.quantity, 0);
 
   const contextValue = {
     cart,

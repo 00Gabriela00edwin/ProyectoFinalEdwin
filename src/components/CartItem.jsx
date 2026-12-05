@@ -7,13 +7,10 @@ const CartItem = ({ item }) => {
     <div className="cart-item">
       <h4>{item.name}</h4>
       <p>Cantidad: {item.quantity}</p>
-      <p>Precio unitario: ${item.price}</p>
+      <p>Precio: ${item.price}</p>
       <p>Subtotal: ${item.price * item.quantity}</p>
-      <button 
-        onClick={() => removeItem(item.id)} 
-        style={{ backgroundColor: 'red', color: 'white', border: 'none', padding: '5px 10px', borderRadius: '3px', cursor: 'pointer' }}
-      >
-        ❌ Eliminar
+      <button className="btn btn-danger" onClick={() => removeItem(item.id)}>
+        Eliminar
       </button>
     </div>
   );

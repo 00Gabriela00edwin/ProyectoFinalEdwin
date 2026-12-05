@@ -1,16 +1,14 @@
 import { Link } from "react-router-dom";
-import { useCartContext } from "../context/CartContext"; 
+import { useCartContext } from "../context/CartContext";
 
 const CartWidget = () => {
   const { totalQuantity } = useCartContext();
-  const total = totalQuantity(); 
-
-  if (total === 0) return null;
+  const total = totalQuantity();
 
   return (
-    
-    <Link to="/cart" className="cart">
-      🛒 {total}
+    <Link to="/cart" className="cart" aria-label={`Carrito, ${total} productos`}>
+      🛒
+      {total > 0 && <span className="cart-count">{total}</span>}
     </Link>
   );
 };
