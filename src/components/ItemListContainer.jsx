@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "../firebase/config";
+import { loadFirestore } from "../firebase/load";
 import ItemList from "./ItemList";
 import SkeletonCard from "./SkeletonCard";
 import Message from "./Message";
@@ -38,10 +37,11 @@ export default function ItemListContainer() {
     setMaterial(ALL);
     setMaxPrice(null);
 
-    const productsRef = collection(db, "products");
-    const q = categoryId ? query(productsRef, where("category", "==", categoryId)) : productsRef;
-
-    getDocs(q)
+    loadFirestore()
+      .then(({ db, collection, getDocs, query, where }) => {
+        const productsRef = collection(db, "products");
+        return getDocs(categoryId ? query(productsRef, where("category", "==", categoryId)) : productsRef);
+      })
       .then((snapshot) => setItems(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))))
       .catch((err) => {
         console.error("Error al cargar productos:", err);

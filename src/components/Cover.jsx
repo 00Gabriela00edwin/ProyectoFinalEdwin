@@ -1,7 +1,15 @@
 import { useRef } from "react";
 import useScrollStory from "../hooks/useScrollStory";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.webp";
 import bombilla from "../assets/bombilla-cut.webp";
+import bombilla240 from "../assets/bombilla-cut-240.webp";
+import bombilla172 from "../assets/bombilla-cut-172.webp";
+
+// La bombilla mide de ancho el 13 % de su alto: 88vh de alto en celular (≈ 11,5vh de ancho) y 128vh
+// en pantallas grandes (≈ 17vh); el scroll la agranda hasta un 18 %, de ahí 14vh y 20vh.
+// Cada pantalla descarga la versión que necesita, no siempre la de 344 px.
+const BOMBILLA_SRCSET = `${bombilla172} 172w, ${bombilla240} 240w, ${bombilla} 344w`;
+const BOMBILLA_SIZES = "(max-width: 720px) 14vh, 20vh";
 
 const Letters = ({ text }) =>
   [...text].map((ch, i) => (
@@ -77,7 +85,7 @@ const Cover = () => {
         <div className="cover__bombilla" aria-hidden="true">
           <div className="bomb__mover">
             <span className="bomb__glow" />
-            <img src={bombilla} alt="" fetchPriority="high" />
+            <img src={bombilla} srcSet={BOMBILLA_SRCSET} sizes={BOMBILLA_SIZES} width="344" height="2653" alt="" fetchPriority="high" />
           </div>
         </div>
 

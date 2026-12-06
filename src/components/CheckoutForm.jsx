@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCartContext } from "../context/CartContext";
-import { db } from "../firebase/config";
-import { collection, doc, runTransaction, serverTimestamp } from "firebase/firestore";
+import { loadFirestore } from "../firebase/load";
 import Loader from "./Loader";
 import Message from "./Message";
 import OrderSuccess from "./OrderSuccess";
@@ -32,6 +31,7 @@ const CheckoutForm = () => {
     setError("");
 
     try {
+      const { db, collection, doc, runTransaction, serverTimestamp } = await loadFirestore();
       const total = totalPrice();
       const orderRef = doc(collection(db, "orders"));
 

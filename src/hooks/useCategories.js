@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../firebase/config";
+import { loadFirestore } from "../firebase/load";
 
 let cache = null;
 
 const loadCategories = () => {
   if (!cache) {
-    cache = getDocs(collection(db, "products"))
+    cache = loadFirestore()
+      .then(({ db, collection, getDocs }) => getDocs(collection(db, "products")))
       .then((snap) => [...new Set(snap.docs.map((d) => d.data().category).filter(Boolean))].sort())
       .catch((err) => {
         console.error("Error al cargar categorías:", err);

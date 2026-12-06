@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../firebase/config";
+import { loadFirestore } from "../firebase/load";
 import ItemCard from "./ItemCard";
 import Ornament from "./Ornament";
 import Reveal from "./Reveal";
@@ -10,7 +9,8 @@ const RelatedItems = ({ currentId, category }) => {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    getDocs(collection(db, "products"))
+    loadFirestore()
+      .then(({ db, collection, getDocs }) => getDocs(collection(db, "products")))
       .then((snap) => {
         const all = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p.id !== currentId);
         // Primero las del mismo material

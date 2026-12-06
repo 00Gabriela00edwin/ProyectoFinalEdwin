@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { useCartContext } from "../context/CartContext";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../firebase/config";
+import { loadFirestore } from "../firebase/load";
 import ItemDetail from "./ItemDetail";
 import RelatedItems from "./RelatedItems";
 import Loader from "./Loader";
@@ -27,7 +26,8 @@ const ItemDetailContainer = () => {
     setError(false);
     setIsAdded(false);
 
-    getDoc(doc(db, "products", id))
+    loadFirestore()
+      .then(({ db, doc, getDoc }) => getDoc(doc(db, "products", id)))
       .then((res) => setProduct(res.exists() ? { id: res.id, ...res.data() } : null))
       .catch((err) => {
         console.error("Error al cargar el producto:", err);

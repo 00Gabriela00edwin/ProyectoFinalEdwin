@@ -34,12 +34,6 @@
   color-scheme: dark;
 }
 
-@property --angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
 *,
 *::before,
 *::after {
@@ -705,20 +699,15 @@ button {
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 110px rgba(212, 175, 55, 0.3);
 }
 
-/* Borde de luz dorada que gira alrededor del logo */
+/* Borde de luz dorada que gira alrededor del logo. Gira el círculo entero (transform) en vez de
+   animar el ángulo del degradado: se ve igual, pero lo mueve la placa de video sin repintar. */
 .cover__logo::before {
   content: "";
   position: absolute;
   inset: -5px;
   border-radius: 50%;
-  background: conic-gradient(from var(--angle), #f6e3a1, #9a7420, #d4af37, #fff3c4, #b87333, #f6e3a1);
-  animation: spin-angle 8s linear infinite;
-}
-
-@keyframes spin-angle {
-  to {
-    --angle: 360deg;
-  }
+  background: conic-gradient(#f6e3a1, #9a7420, #d4af37, #fff3c4, #b87333, #f6e3a1);
+  animation: spin 8s linear infinite;
 }
 
 .logo__ring {
@@ -729,11 +718,8 @@ button {
   height: 132%;
   rotate: calc(var(--p) * 540deg);
   pointer-events: none;
-}
-
-.logo__ring-text {
-  transform-box: view-box;
-  transform-origin: 50% 50%;
+  /* El giro lento va en el SVG entero (transform, se suma al rotate del scroll): rotar el texto
+     por dentro del SVG lo repintaba en cada cuadro. */
   animation: spin 50s linear infinite;
 }
 
