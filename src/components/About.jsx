@@ -20,7 +20,7 @@ const About = () => (
         <div className="about__arch about__arch--b">
           <img src={guitarra} alt="Bombillas de alpaca con guitarras doradas" loading="lazy" />
         </div>
-        <span className="about__stamp" aria-hidden="true">✦ Hecho a mano ✦</span>
+        <span className="about__stamp" aria-hidden="true">Hecho a mano</span>
       </Reveal>
 
       <Reveal className="about__copy" delay={120}>

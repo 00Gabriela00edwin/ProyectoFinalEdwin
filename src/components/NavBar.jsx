@@ -3,7 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 import CartWidget from "./CartWidget";
 import useCategories from "../hooks/useCategories";
 import { formatCategory } from "../utils/format";
-import logo from "../assets/logo.png";
+import Monogram from "./Monogram";
 
 const NavBar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -21,11 +21,7 @@ const NavBar = () => {
       <div className="scroll-progress" aria-hidden="true" />
       <nav className="nav" aria-label="Principal">
         <Link to="/" className="brand" aria-label="A&G Bombillas, inicio">
-          <img src={logo} alt="" className="brand__img" />
-          <span className="brand__text">
-            <strong>A&amp;G</strong>
-            <small>Bombillas de alpaca</small>
-          </span>
+          <Monogram className="brand__img" />
         </Link>
 
         <ul className="nav-links">

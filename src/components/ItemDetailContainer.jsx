@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useLocation, useParams } from "react-router-dom";
 import { useCartContext } from "../context/CartContext";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
@@ -7,17 +7,23 @@ import ItemDetail from "./ItemDetail";
 import RelatedItems from "./RelatedItems";
 import Loader from "./Loader";
 import Message from "./Message";
+import { flyToCart } from "../utils/motion";
 
 const ItemDetailContainer = () => {
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { id } = useParams();
+  const { state } = useLocation();
+  // Si venimos desde una tarjeta, mostramos la pieza al instante (la transición lo necesita)
+  // y luego refrescamos los datos (stock, precio) desde Firestore.
+  const preset = state?.product?.id === id ? state.product : null;
+  const [product, setProduct] = useState(preset);
+  const [loading, setLoading] = useState(!preset);
   const [error, setError] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const { addItem, openDrawer } = useCartContext();
-  const { id } = useParams();
+  const adding = useRef(false);
 
+  // <main> se remonta en cada cambio de ruta, así que el estado inicial ya corresponde a este id
   useEffect(() => {
-    setLoading(true);
     setError(false);
     setIsAdded(false);
 
@@ -30,10 +36,15 @@ const ItemDetailContainer = () => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  const handleOnAdd = (quantity) => {
+  const handleOnAdd = async (quantity) => {
+    if (adding.current) return;
+    adding.current = true;
+    // La foto vuela hasta el carrito; al llegar, se suma y se abre el carrito
+    await flyToCart(document.querySelector(".detail__media .zoom__frame img"));
     addItem(product, quantity);
     setIsAdded(true);
     openDrawer();
+    adding.current = false;
   };
 
   if (loading) return <Loader text="Preparando la pieza..." />;

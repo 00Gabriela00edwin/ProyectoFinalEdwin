@@ -1,11 +1,20 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Reveal from "./Reveal";
 import { getItemImage } from "../utils/images";
 import { formatName, formatCategory, formatPrice } from "../utils/format";
+import { openProduct } from "../utils/motion";
+
+// Descarga anticipada de la ficha para que la transición sea inmediata
+const preloadDetail = () => import("./ItemDetailContainer");
 
 function ItemCard({ item, index = 0 }) {
   const cardRef = useRef(null);
+  const imgRef = useRef(null);
+  const navigate = useNavigate();
+  const to = `/item/${item.id}`;
+  const handleOpen = (e) =>
+    openProduct(e, { navigate, to, state: { product: item }, image: imgRef.current });
 
   // Tilt 3D y reflejo de luz que siguen al mouse (solo con puntero real)
   const handleMove = (e) => {
@@ -36,9 +45,11 @@ function ItemCard({ item, index = 0 }) {
         className="card"
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
+        onPointerEnter={preloadDetail}
+        onFocus={preloadDetail}
       >
-        <Link to={`/item/${item.id}`} className="card__media" aria-label={`Ver ${name}`} data-cursor="Ver">
-          <img src={getItemImage(item.name)} alt={name} loading="lazy" />
+        <Link to={to} onClick={handleOpen} className="card__media" aria-label={`Ver ${name}`} data-cursor="Ver">
+          <img ref={imgRef} src={getItemImage(item.name)} alt={name} loading="lazy" />
           <span className="card__glare" aria-hidden="true" />
           <span className="badge">Hecha a mano</span>
           {lowStock && (
@@ -52,7 +63,7 @@ function ItemCard({ item, index = 0 }) {
         <div className="card__body">
           <p className="card__material">{formatCategory(item.material || item.category)}</p>
           <h3 className="card__title">
-            <Link to={`/item/${item.id}`}>{name}</Link>
+            <Link to={to} onClick={handleOpen}>{name}</Link>
           </h3>
           <div className="card__foot">
             <span className="price">{formatPrice(item.price)}</span>

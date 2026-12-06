@@ -51,7 +51,7 @@ const Cover = () => {
             <g className="logo__ring-text">
               <text fill="url(#ring-gold)" fontSize="19" letterSpacing="5" fontWeight="700" fontFamily="Manrope, sans-serif">
                 <textPath href="#ring-path" textLength="1160" lengthAdjust="spacing">
-                  A&amp;G BOMBILLAS DE ALPACA · ORFEBRERÍA ARTESANAL · HECHO A MANO ·
+                  ORFEBRERÍA ARTESANAL · HECHO A MANO · PIEZA ÚNICA · ALPACA Y BRONCE ·
                 </textPath>
               </text>
             </g>
