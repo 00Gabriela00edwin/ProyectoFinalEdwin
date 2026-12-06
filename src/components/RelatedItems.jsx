@@ -4,6 +4,7 @@ import { db } from "../firebase/config";
 import ItemCard from "./ItemCard";
 import Ornament from "./Ornament";
 import Reveal from "./Reveal";
+import SplitTitle from "./SplitTitle";
 
 const RelatedItems = ({ currentId, category }) => {
   const [items, setItems] = useState([]);
@@ -25,7 +26,7 @@ const RelatedItems = ({ currentId, category }) => {
     <section className="section related" aria-labelledby="related-title">
       <div className="container">
         <Reveal className="section-head">
-          <h2 id="related-title" className="section-title section-title--sm">Otras piezas del taller</h2>
+          <SplitTitle id="related-title" className="section-title section-title--sm">Otras piezas del taller</SplitTitle>
           <Ornament />
         </Reveal>
         <div className="grid">

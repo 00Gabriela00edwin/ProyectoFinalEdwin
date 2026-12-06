@@ -7,6 +7,7 @@ import SkeletonCard from "./SkeletonCard";
 import Message from "./Message";
 import Ornament from "./Ornament";
 import Reveal from "./Reveal";
+import SplitTitle from "./SplitTitle";
 import { formatCategory } from "../utils/format";
 
 const SORTS = {
@@ -54,7 +55,7 @@ export default function ItemListContainer() {
       <div className="container">
         <Reveal className="section-head">
           <p className="eyebrow eyebrow--center">{categoryId ? "Material" : "Piezas disponibles"}</p>
-          <h2 id="collection-title" className="section-title">{title}</h2>
+          <SplitTitle id="collection-title" className="section-title">{title}</SplitTitle>
           <Ornament />
           <p className="section-lead">
             Cada bombilla es hecha a mano, una por una. Elegí la que más te represente.

@@ -1,4 +1,4 @@
-import Hero from "./Hero";
+import Cover from "./Cover";
 import Marquee from "./Marquee";
 import ItemListContainer from "./ItemListContainer";
 import Craft from "./Craft";
@@ -7,7 +7,7 @@ import CtaBand from "./CtaBand";
 
 const Home = () => (
   <>
-    <Hero />
+    <Cover />
     <Marquee />
     <ItemListContainer />
     <Craft />

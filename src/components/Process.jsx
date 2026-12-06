@@ -1,4 +1,5 @@
 import Reveal from "./Reveal";
+import SplitTitle from "./SplitTitle";
 import Ornament from "./Ornament";
 
 const STEPS = [
@@ -13,7 +14,7 @@ const Process = () => (
     <div className="container">
       <Reveal className="section-head">
         <p className="eyebrow eyebrow--center">El taller</p>
-        <h2 id="process-title" className="section-title">Del metal a tu mate</h2>
+        <SplitTitle id="process-title" className="section-title">Del metal a tu mate</SplitTitle>
         <Ornament />
         <p className="section-lead">Así nace cada bombilla, sin apuros y sin atajos.</p>
       </Reveal>

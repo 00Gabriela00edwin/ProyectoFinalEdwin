@@ -37,7 +37,7 @@ function ItemCard({ item, index = 0 }) {
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
       >
-        <Link to={`/item/${item.id}`} className="card__media" aria-label={`Ver ${name}`}>
+        <Link to={`/item/${item.id}`} className="card__media" aria-label={`Ver ${name}`} data-cursor="Ver">
           <img src={getItemImage(item.name)} alt={name} loading="lazy" />
           <span className="card__glare" aria-hidden="true" />
           <span className="badge">Hecha a mano</span>

@@ -10,6 +10,7 @@ import CartDrawer from "./components/CartDrawer";
 import CheckoutForm from "./components/CheckoutForm";
 import ScrollToTop from "./components/ScrollToTop";
 import WhatsAppButton from "./components/WhatsAppButton";
+import CursorFX from "./components/CursorFX";
 import { CartContextProvider } from "./context/CartContext";
 import "./App.css";
 
@@ -33,6 +34,7 @@ function App() {
       <Footer />
       <CartDrawer />
       <WhatsAppButton />
+      <CursorFX />
     </CartContextProvider>
   );
 }
