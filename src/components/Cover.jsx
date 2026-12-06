@@ -10,8 +10,6 @@ const Letters = ({ text }) =>
     </span>
   ));
 
-const RIBBON = "Orfebrería artesanal ✦ Hecho a mano ✦ Alpaca y bronce ✦ ";
-
 const SPARKLES = [
   { top: "22%", left: "12%", size: 20, delay: "0s" },
   { top: "70%", left: "20%", size: 14, delay: "1.1s" },
@@ -30,10 +28,6 @@ const Cover = () => {
         <h1 className="sr-only">A&amp;G Bombillas: bombillas de alpaca hechas a mano</h1>
 
         <div className="cover__bg" aria-hidden="true" />
-
-        <p className="cover__ribbon" aria-hidden="true">
-          {RIBBON.repeat(4)}
-        </p>
 
         {SPARKLES.map((s, i) => (
           <span

@@ -694,24 +694,6 @@ button {
     radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55));
 }
 
-.cover__ribbon {
-  position: absolute;
-  left: 0;
-  top: 15vh;
-  z-index: 1;
-  margin: 0;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(3.4rem, 15vh, 9rem);
-  line-height: 1;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(246, 227, 161, 0.3);
-  translate: calc(var(--p) * -48%) 0;
-  pointer-events: none;
-}
-
 .cover .sparkle {
   z-index: 1;
 }
@@ -2405,10 +2387,6 @@ input:focus {
   .cover__logo {
     top: 38%;
     width: min(62vw, 36vh);
-  }
-
-  .cover__ribbon {
-    top: 17vh;
   }
 
   .cover__bombilla {
