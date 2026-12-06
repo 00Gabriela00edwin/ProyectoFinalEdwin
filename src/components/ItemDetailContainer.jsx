@@ -36,11 +36,11 @@ const ItemDetailContainer = () => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  const handleOnAdd = async (quantity) => {
+  const handleOnAdd = async (quantity, source) => {
     if (adding.current) return;
     adding.current = true;
     // La foto vuela hasta el carrito; al llegar, se suma y se abre el carrito
-    await flyToCart(document.querySelector(".detail__media .zoom__frame img"));
+    await flyToCart(source || document.querySelector(".detail__media .zoom__frame img"));
     addItem(product, quantity);
     setIsAdded(true);
     openDrawer();

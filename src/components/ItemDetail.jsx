@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import ItemCount from "./ItemCount";
-import ZoomImage from "./ZoomImage";
+import ProductGallery from "./ProductGallery";
 import usePageMeta from "../hooks/usePageMeta";
 import { getItemImage } from "../utils/images";
 import { formatName, formatCategory, formatPrice } from "../utils/format";
@@ -16,6 +16,27 @@ const ItemDetail = ({ product, isAdded, onAdd }) => {
   const soldOut = product.stock === 0;
   const lowStock = product.stock > 0 && product.stock <= 3;
   const description = product.description || DEFAULT_DESCRIPTION;
+  const mainImage = getItemImage(product.name);
+  const images = useMemo(
+    () => (Array.isArray(product.images) && product.images.length ? product.images : [mainImage]),
+    [product.images, mainImage]
+  );
+
+  // Barra de compra fija (celular): aparece cuando el botón principal sale de pantalla
+  const buyRef = useRef(null);
+  const barThumbRef = useRef(null);
+  const [showBar, setShowBar] = useState(false);
+
+  useEffect(() => {
+    const el = buyRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [soldOut]);
 
   usePageMeta(name, `${name}: bombilla de ${material.toLowerCase()} hecha a mano. Pieza única de A&G Bombillas.`);
 
@@ -28,7 +49,7 @@ const ItemDetail = ({ product, isAdded, onAdd }) => {
       "@type": "Product",
       name,
       description,
-      image: new URL(getItemImage(product.name), window.location.href).href,
+      image: images.map((src) => new URL(src, window.location.href).href),
       material,
       brand: { "@type": "Brand", name: "A&G Bombillas" },
       offers: {
@@ -40,7 +61,7 @@ const ItemDetail = ({ product, isAdded, onAdd }) => {
     });
     document.head.appendChild(script);
     return () => script.remove();
-  }, [product, name, material, description, soldOut]);
+  }, [product, name, material, description, soldOut, images]);
 
   return (
     <section className="section detail">
@@ -59,7 +80,7 @@ const ItemDetail = ({ product, isAdded, onAdd }) => {
 
         <div className="detail__grid">
           <div className="detail__media">
-            <ZoomImage src={getItemImage(product.name)} alt={name} />
+            <ProductGallery images={images} alt={name} />
             <span className="badge badge--float">Hecha a mano</span>
           </div>
 
@@ -79,7 +100,7 @@ const ItemDetail = ({ product, isAdded, onAdd }) => {
             {soldOut && <p className="stock stock--out">Esta pieza está agotada por el momento.</p>}
 
             {!soldOut && (
-              <div className="buy">
+              <div className="buy" ref={buyRef}>
                 <ItemCount value={quantity} max={product.stock} onChange={setQuantity} />
                 <button className="btn btn-gold btn-lg" onClick={() => onAdd(quantity)}>
                   Agregar al carrito
@@ -126,6 +147,19 @@ const ItemDetail = ({ product, isAdded, onAdd }) => {
           </div>
         </div>
       </div>
+
+      {!soldOut && (
+        <div className={`buybar${showBar ? " is-visible" : ""}`} inert={!showBar}>
+          <img ref={barThumbRef} src={mainImage} alt="" className="buybar__thumb" />
+          <div className="buybar__info">
+            <p className="buybar__name">{name}</p>
+            <p className="buybar__price">{formatPrice(product.price)}</p>
+          </div>
+          <button className="btn btn-gold" onClick={() => onAdd(quantity, barThumbRef.current)}>
+            Agregar
+          </button>
+        </div>
+      )}
     </section>
   );
 };

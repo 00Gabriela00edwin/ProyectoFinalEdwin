@@ -108,3 +108,18 @@ export async function flyToCart(source) {
     )
     .finished.catch(() => {});
 }
+
+/**
+ * Aplica un cambio de estado con View Transition: las tarjetas que quedan
+ * se reacomodan con animación y las que salen se desvanecen.
+ * `scope` recibe la clase "is-morphing" mientras dura (el CSS nombra a sus hijos).
+ */
+export function animateUpdate(update, scope) {
+  if (!document.startViewTransition || reducedMotion()) {
+    update();
+    return;
+  }
+  scope?.classList.add("is-morphing");
+  const transition = document.startViewTransition(() => flushSync(update));
+  transition.finished.finally(() => scope?.classList.remove("is-morphing"));
+}
