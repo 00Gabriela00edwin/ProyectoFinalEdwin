@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import ItemCount from "./ItemCount";
 import ZoomImage from "./ZoomImage";
+import usePageMeta from "../hooks/usePageMeta";
 import { getItemImage } from "../utils/images";
 import { formatName, formatCategory, formatPrice } from "../utils/format";
 
@@ -14,6 +15,32 @@ const ItemDetail = ({ product, isAdded, onAdd }) => {
   const material = formatCategory(product.material || product.category);
   const soldOut = product.stock === 0;
   const lowStock = product.stock > 0 && product.stock <= 3;
+  const description = product.description || DEFAULT_DESCRIPTION;
+
+  usePageMeta(name, `${name}: bombilla de ${material.toLowerCase()} hecha a mano. Pieza única de A&G Bombillas.`);
+
+  // Datos estructurados para buscadores (Product)
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.text = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name,
+      description,
+      image: new URL(getItemImage(product.name), window.location.href).href,
+      material,
+      brand: { "@type": "Brand", name: "A&G Bombillas" },
+      offers: {
+        "@type": "Offer",
+        priceCurrency: "ARS",
+        price: product.price,
+        availability: soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      },
+    });
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, [product, name, material, description, soldOut]);
 
   return (
     <section className="section detail">
@@ -41,7 +68,7 @@ const ItemDetail = ({ product, isAdded, onAdd }) => {
             <h1 className="detail__title">{name}</h1>
             <p className="detail__price">{formatPrice(product.price)}</p>
 
-            <p className="detail__desc">{product.description || DEFAULT_DESCRIPTION}</p>
+            <p className="detail__desc">{description}</p>
 
             {lowStock && (
               <p className="stock stock--low">

@@ -88,11 +88,6 @@ const Cover = () => {
         </div>
 
         <div className="cover__chapters">
-          <div className="chapter o1">
-            <p className="eyebrow"><span className="eyebrow__line" aria-hidden="true" />Orfebrería artesanal</p>
-            <p className="chapter__title">Bombillas de alpaca, <em className="gold-text">una por una.</em></p>
-            <p className="chapter__text">Recorré el taller deslizando hacia abajo.</p>
-          </div>
           <div className="chapter o2">
             <p className="eyebrow"><span className="eyebrow__line" aria-hidden="true" />Hecho a mano</p>
             <p className="chapter__title">Cada detalle, <em className="gold-text">cincelado</em> por un artesano.</p>
@@ -106,14 +101,6 @@ const Cover = () => {
         </div>
 
         <div className="cover__hud">
-          <div className="hud__progress" aria-hidden="true">
-            <span className="hud__count">
-              <b className="c1">01</b><b className="c2">02</b><b className="c3">03</b>
-              <small>/ 03</small>
-            </span>
-            <span className="hud__bar"><i /></span>
-          </div>
-
           <span className="hud__cue" aria-hidden="true">
             <span className="hud__mouse"><i /></span>
             Deslizá

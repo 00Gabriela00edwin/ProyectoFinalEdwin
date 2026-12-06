@@ -3,9 +3,12 @@ import { useCartContext } from "../context/CartContext";
 import CartItem from "./CartItem";
 import Message from "./Message";
 import { formatPrice } from "../utils/format";
+import usePageMeta from "../hooks/usePageMeta";
 
 const Cart = () => {
   const { cart, totalPrice, totalQuantity, clear } = useCartContext();
+
+  usePageMeta("Tu carrito");
 
   if (cart.length === 0) {
     return (

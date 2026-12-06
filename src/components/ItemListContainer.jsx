@@ -8,6 +8,7 @@ import Message from "./Message";
 import Ornament from "./Ornament";
 import Reveal from "./Reveal";
 import SplitTitle from "./SplitTitle";
+import usePageMeta from "../hooks/usePageMeta";
 import { formatCategory } from "../utils/format";
 
 const SORTS = {
@@ -22,6 +23,8 @@ export default function ItemListContainer() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [sort, setSort] = useState("destacados");
+
+  usePageMeta(categoryId ? `Bombillas de ${categoryId}` : undefined);
 
   useEffect(() => {
     setLoading(true);

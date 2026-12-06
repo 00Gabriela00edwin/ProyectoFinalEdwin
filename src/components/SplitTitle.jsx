@@ -10,8 +10,10 @@ const SplitTitle = ({ as = "h2", className = "", children, ...rest }) => {
       {String(children)
         .split(" ")
         .map((word, i) => (
-          <span key={i} className="split__w">
-            <span style={{ "--i": i }}>{word}</span>{" "}
+          <span key={i}>
+            <span className="split__w">
+              <span style={{ "--i": i }}>{word}</span>
+            </span>{" "}
           </span>
         ))}
     </Tag>

@@ -1,19 +1,26 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useCartContext } from "../context/CartContext";
 import { db } from "../firebase/config";
-import { collection, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore";
+import { collection, doc, runTransaction, serverTimestamp } from "firebase/firestore";
 import Loader from "./Loader";
 import Message from "./Message";
 import OrderSuccess from "./OrderSuccess";
+import usePageMeta from "../hooks/usePageMeta";
 import { whatsappLink } from "../utils/config";
 import { formatName, formatPrice } from "../utils/format";
+
+class StockError extends Error {}
 
 const CheckoutForm = () => {
   const { cart, totalPrice, clear } = useCartContext();
   const [buyer, setBuyer] = useState({ name: "", phone: "", email: "" });
   const [orderId, setOrderId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
+
+  usePageMeta("Finalizar compra");
 
   const handleChange = (e) => {
     setBuyer({ ...buyer, [e.target.name]: e.target.value });
@@ -22,34 +29,53 @@ const CheckoutForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setError("");
 
     try {
       const total = totalPrice();
-      const order = {
-        buyer,
-        items: cart.map(({ id, name, price, quantity }) => ({ id, name, price, quantity })),
-        total,
-        date: serverTimestamp(),
-      };
+      const orderRef = doc(collection(db, "orders"));
 
-      const docRef = await addDoc(collection(db, "orders"), order);
+      // Verifica el stock real, lo descuenta y crea la orden en una sola operación atómica
+      await runTransaction(db, async (tx) => {
+        const snaps = await Promise.all(cart.map((item) => tx.get(doc(db, "products", item.id))));
+
+        snaps.forEach((snap, i) => {
+          const item = cart[i];
+          const stock = snap.exists() ? Number(snap.data().stock) || 0 : 0;
+          if (stock < item.quantity) {
+            throw new StockError(
+              stock > 0
+                ? `Solo ${stock === 1 ? "queda 1 unidad" : `quedan ${stock} unidades`} de ${formatName(item.name)}. Ajustá la cantidad en tu carrito.`
+                : `${formatName(item.name)} se agotó mientras comprabas. Quitala de tu carrito para continuar.`
+            );
+          }
+        });
+
+        snaps.forEach((snap, i) => {
+          tx.update(snap.ref, { stock: Number(snap.data().stock) - cart[i].quantity });
+        });
+
+        tx.set(orderRef, {
+          buyer,
+          items: cart.map(({ id, name, price, quantity }) => ({ id, name, price, quantity })),
+          total,
+          date: serverTimestamp(),
+        });
+      });
 
       // El link se arma antes de vaciar el carrito
       const productos = cart.map((item) => `${formatName(item.name)} x${item.quantity}`).join(", ");
-      const mensaje = `Hola A&G bombillas quiero finalizar el pago de mi pedido.\n\n🆔 ID: ${docRef.id}\n👤 Cliente: ${buyer.name}\n🧉 Productos: ${productos}\n💰 Total: ${formatPrice(total)}`;
+      const mensaje = `Hola A&G bombillas quiero finalizar el pago de mi pedido.\n\n🆔 ID: ${orderRef.id}\n👤 Cliente: ${buyer.name}\n🧉 Productos: ${productos}\n💰 Total: ${formatPrice(total)}`;
       setWhatsappUrl(whatsappLink(mensaje));
-      setOrderId(docRef.id);
-
-      await Promise.all(
-        cart.map((item) =>
-          updateDoc(doc(db, "products", item.id), { stock: item.stock - item.quantity })
-        )
-      );
-
+      setOrderId(orderRef.id);
       clear();
-    } catch (error) {
-      console.error("Error al generar la orden:", error);
-      alert("Hubo un error al procesar la compra. Inténtalo de nuevo.");
+    } catch (err) {
+      if (err instanceof StockError) {
+        setError(err.message);
+      } else {
+        console.error("Error al generar la orden:", err);
+        setError("No pudimos registrar tu pedido. Revisá tu conexión e intentá de nuevo.");
+      }
     } finally {
       setLoading(false);
     }
@@ -92,6 +118,14 @@ const CheckoutForm = () => {
             </label>
 
             <button type="submit" className="btn btn-gold btn-lg btn-block">Confirmar pedido</button>
+
+            {error && (
+              <div className="form__error" role="alert">
+                <p>{error}</p>
+                <Link to="/cart">Revisar mi carrito</Link>
+              </div>
+            )}
+
             <p className="form__note">Al confirmar se registra tu pedido y te llevamos a WhatsApp para coordinar el pago y la entrega.</p>
           </form>
 
